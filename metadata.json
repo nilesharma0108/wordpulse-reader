@@ -1,0 +1,8 @@
+{
+  "name": "WordPulse Reader",
+  "description": "Personal distraction-free PDF ebook RSVP reader with page-level navigation, ORP focus highlighting, smart pacing, and offline local library storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
