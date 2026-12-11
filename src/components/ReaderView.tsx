@@ -36,11 +36,13 @@ import type { BookRecord, ReaderSettings, SavedWord } from '../lib/types';
 import { PagePickerModal } from './PagePickerModal';
 import { ReaderSettingsModal } from './ReaderSettingsModal';
 import { WordLookupSheet } from './WordLookupSheet';
+import type { CloudSyncController } from './CloudSyncSection';
 
 interface ReaderViewProps {
   book: BookRecord;
   settings: ReaderSettings;
   savedWords: SavedWord[];
+  cloudSync?: CloudSyncController;
   onUpdateSettings: (patch: Partial<ReaderSettings>) => void;
   onSavePosition: (bookId: string, wordIndex: number, pageNumber: number) => void;
   onRecordReadingSession: (delta: SessionDelta) => void;
@@ -60,6 +62,7 @@ export function ReaderView({
   book,
   settings,
   savedWords,
+  cloudSync,
   onUpdateSettings,
   onSavePosition,
   onRecordReadingSession,
@@ -860,6 +863,7 @@ export function ReaderView({
           settings={settings}
           onUpdate={onUpdateSettings}
           onClose={() => setIsSettingsOpen(false)}
+          cloudSync={cloudSync}
         />
       )}
 

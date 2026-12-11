@@ -66,3 +66,46 @@ capacitor.config.ts     Capacitor configuration
 ## Notes
 
 - The project was started in Google AI Studio. `.env.example` and the `@google/genai`, `express` and `dotenv` dependencies are left over from that template; no Gemini or server code is used by the app.
+
+## Optional Google Drive Cloud Sync Setup
+
+WordPulse Reader supports optional backup and safe timestamp-based merge/restore to a single hidden file (`wordpulse-backup.json`) inside your private Google Drive `appDataFolder` (scope: `https://www.googleapis.com/auth/drive.appdata`). Local IndexedDB and `localStorage` remain the primary store, so the app continues to work fully offline without signing in.
+
+On **Web**, sign-in uses Google Identity Services (`VITE_GOOGLE_WEB_CLIENT_ID`). On **Android (Capacitor 9)** (`space.nilesharma.wordpulse`), sign-in uses native Google Sign-In via `@capgo/capacitor-social-login` so OAuth is not blocked inside Android WebView.
+
+### 1. Enable the Google Drive API
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) and select or create a project.
+2. Go to **APIs & Services → Library**, search for **Google Drive API**, and click **Enable**.
+
+### 2. Configure the OAuth Consent Screen
+
+1. Go to **Google Auth Platform → Branding / OAuth consent screen**.
+2. Set the app name (`WordPulse Reader`) and support email.
+3. Under **Data Access / Scopes**, add `https://www.googleapis.com/auth/drive.appdata` (plus `openid`, `email`, `profile`).
+4. While in **Testing** mode, add your Google account email under **Audience → Test users**.
+
+### 3. Create a Web OAuth Client ID
+
+1. Go to **APIs & Services → Credentials → + Create Credentials → OAuth client ID**.
+2. Choose **Web application**, add your **Authorized JavaScript origins** (e.g., `http://localhost:3000`, `http://localhost:5173`, and your hosted HTTPS URL), and click **Create**.
+3. Copy the Client ID into your local `.env` file (never commit `.env` or any client secret):
+
+```env
+VITE_GOOGLE_WEB_CLIENT_ID="YOUR_WEB_CLIENT_ID.apps.googleusercontent.com"
+```
+
+### 4. Create an Android OAuth Client ID (for Capacitor Android)
+
+1. Get your keystore SHA-1 fingerprint:
+   ```bash
+   keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
+   ```
+2. In **APIs & Services → Credentials → + Create Credentials → OAuth client ID**, choose **Android**.
+3. Set **Package name** to `space.nilesharma.wordpulse` and paste the **SHA-1 certificate fingerprint**.
+4. Rebuild and sync Android:
+   ```bash
+   npm run build
+   npx cap sync android
+   ```
+

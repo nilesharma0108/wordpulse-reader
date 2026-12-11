@@ -5,6 +5,7 @@ const DB_NAME = 'wordpulse-reader-db';
 const DB_VERSION = 1;
 const BOOKS_STORE = 'books';
 const SETTINGS_KEY = 'wordpulse_reader_settings_v1';
+const SETTINGS_UPDATED_AT_KEY = 'wordpulse_reader_settings_updated_at_v1';
 const SEEDED_KEY = 'wordpulse_reader_seeded_v1';
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -70,6 +71,26 @@ export async function saveBookRecord(book: BookRecord): Promise<void> {
   }
 }
 
+export async function replaceAllBooks(books: BookRecord[]): Promise<void> {
+  const db = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(BOOKS_STORE, 'readwrite');
+    const store = tx.objectStore(BOOKS_STORE);
+    store.clear();
+    for (const book of books) {
+      store.put(book);
+    }
+    tx.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+    tx.onerror = () => {
+      db.close();
+      reject(tx.error ?? new Error('Failed to write restored books to local storage'));
+    };
+  });
+}
+
 export async function deleteBookRecord(id: string): Promise<void> {
   try {
     const db = await openDatabase();
@@ -104,6 +125,17 @@ export function markLibrarySeeded(): void {
     localStorage.setItem(SEEDED_KEY, 'true');
   } catch {
     // Ignore storage errors
+  }
+}
+
+export function loadSettingsUpdatedAt(): number {
+  try {
+    const raw = localStorage.getItem(SETTINGS_UPDATED_AT_KEY);
+    if (!raw) return 0;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  } catch {
+    return 0;
   }
 }
 
@@ -148,9 +180,10 @@ export function loadReaderSettings(): ReaderSettings {
   }
 }
 
-export function saveReaderSettings(settings: ReaderSettings): void {
+export function saveReaderSettings(settings: ReaderSettings, updatedAt: number = Date.now()): void {
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    localStorage.setItem(SETTINGS_UPDATED_AT_KEY, String(updatedAt));
   } catch {
     // Ignore storage errors
   }

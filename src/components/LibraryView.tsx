@@ -7,6 +7,7 @@ import {
   AlertCircle,
   RotateCcw,
   X,
+  Cloud,
 } from 'lucide-react';
 import {
   calculateProgressPercent,
@@ -32,6 +33,8 @@ interface LibraryViewProps {
   onUndoDelete: () => void;
   onRestoreSamples: () => void;
   onChangeTheme: (theme: ReaderTheme) => void;
+  cloudSyncSignedInEmail: string | null;
+  onOpenCloudSync: () => void;
 }
 
 const THEME_OPTIONS: { id: ReaderTheme; label: string }[] = [
@@ -55,6 +58,8 @@ export function LibraryView({
   onUndoDelete,
   onRestoreSamples,
   onChangeTheme,
+  cloudSyncSignedInEmail,
+  onOpenCloudSync,
 }: LibraryViewProps) {
   const featuredBook = books[0] ?? null;
   const totalWordsAcrossLibrary = books.reduce((sum, b) => sum + b.totalWords, 0);
@@ -76,29 +81,50 @@ export function LibraryView({
           </p>
         </div>
 
-        <div
-          role="group"
-          aria-label="Theme selection"
-          className="inline-flex self-start sm:self-auto items-center gap-1 p-1 rounded-xl border border-[var(--wp-border)] bg-[var(--wp-surface)]"
-        >
-          {THEME_OPTIONS.map((t) => {
-            const active = settings.theme === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => onChangeTheme(t.id)}
-                aria-pressed={active}
-                className={`min-h-[36px] px-3 rounded-lg text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-[var(--wp-accent)] ${
-                  active
-                    ? 'bg-[var(--wp-primary-btn)] text-[var(--wp-primary-btn-fg)]'
-                    : 'text-[var(--wp-muted)] hover:text-[var(--wp-text)]'
-                }`}
-              >
-                {t.label}
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={onOpenCloudSync}
+            data-testid="open-cloud-sync-btn"
+            aria-label={
+              cloudSyncSignedInEmail
+                ? `Cloud Sync signed in as ${cloudSyncSignedInEmail}`
+                : 'Open Google Drive Cloud Sync'
+            }
+            className="min-h-[44px] px-3.5 rounded-xl border border-[var(--wp-border)] bg-[var(--wp-surface)] hover:bg-[var(--wp-surface-hover)] text-xs font-medium inline-flex items-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-[var(--wp-accent)]"
+          >
+            <Cloud
+              className={`w-4 h-4 shrink-0 ${
+                cloudSyncSignedInEmail ? 'text-[var(--wp-accent)]' : 'text-[var(--wp-muted)]'
+              }`}
+            />
+            <span>Cloud Sync</span>
+          </button>
+
+          <div
+            role="group"
+            aria-label="Theme selection"
+            className="inline-flex items-center gap-1 p-1 rounded-xl border border-[var(--wp-border)] bg-[var(--wp-surface)]"
+          >
+            {THEME_OPTIONS.map((t) => {
+              const active = settings.theme === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => onChangeTheme(t.id)}
+                  aria-pressed={active}
+                  className={`min-h-[36px] px-3 rounded-lg text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-[var(--wp-accent)] ${
+                    active
+                      ? 'bg-[var(--wp-primary-btn)] text-[var(--wp-primary-btn-fg)]'
+                      : 'text-[var(--wp-muted)] hover:text-[var(--wp-text)]'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

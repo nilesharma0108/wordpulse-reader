@@ -9,11 +9,13 @@ import {
   splitWordByOrp,
 } from '../lib/rsvp';
 import type { ReaderSettings, ReaderTheme } from '../lib/types';
+import { CloudSyncSection, type CloudSyncController } from './CloudSyncSection';
 
 interface ReaderSettingsModalProps {
   settings: ReaderSettings;
   onUpdate: (patch: Partial<ReaderSettings>) => void;
   onClose: () => void;
+  cloudSync?: CloudSyncController;
 }
 
 const THEMES: { id: ReaderTheme; label: string; bg: string; fg: string; accent: string }[] = [
@@ -28,6 +30,7 @@ export function ReaderSettingsModal({
   settings,
   onUpdate,
   onClose,
+  cloudSync,
 }: ReaderSettingsModalProps) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -310,6 +313,13 @@ export function ReaderSettingsModal({
               </button>
             </div>
           </section>
+
+          {/* Optional Google Drive Cloud Sync */}
+          {cloudSync && (
+            <div className="pt-4 border-t border-[var(--wp-border)]">
+              <CloudSyncSection controller={cloudSync} />
+            </div>
+          )}
         </div>
       </div>
     </div>
